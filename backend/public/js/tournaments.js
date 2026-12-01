@@ -6,8 +6,6 @@
             user = await Vibe.me();
         }
         catch { }
-        if (user?.role === 'admin')
-            document.querySelector('#adminNav')?.classList.remove('hidden');
         const { tournaments } = await Vibe.api('/api/tournaments/');
         root.innerHTML = tournaments.length ? tournaments.map(t => `
       <article class="panel event-card" id="tournament-${t.id}">

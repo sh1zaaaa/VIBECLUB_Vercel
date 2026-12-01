@@ -5,7 +5,6 @@
         const user = await Vibe.me();
         if (user.role !== 'admin')
             throw new Error('Доступ запрещён. Эта страница доступна только администратору.');
-        document.querySelector('#adminNav')?.classList.remove('hidden');
         const results = await Promise.all([Vibe.api('/api/bookings/admin'), Vibe.api('/api/tournaments/'), Vibe.api('/api/bookings/admin/computers')]);
         const bookings = results[0].bookings, tournaments = results[1].tournaments, computers = results[2].computers;
         root.innerHTML = `

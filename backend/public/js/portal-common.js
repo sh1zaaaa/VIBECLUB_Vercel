@@ -8,31 +8,79 @@ window.Vibe = { api: async (url, options = {}) => {
         const d = await Vibe.api('/api/auth/me');
         return d.user;
     }, money: v => new Intl.NumberFormat('ru-RU').format(Number(v || 0)) + ' ₽', date: v => new Date(v).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }), status: s => ({ pending: 'Ожидает подтверждения', confirmed: 'Подтверждена', cancelled: 'Отменена', completed: 'Завершена', no_show: 'Неявка', open: 'Регистрация открыта', closed: 'Регистрация закрыта', finished: 'Завершён' })[s] || s, escape: s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
-(async () => {
-    let user = null;
-    try {
-        user = await Vibe.me();
+
+const mainNav = document.querySelector('#main-nav');
+const menuToggle = document.querySelector('.menu-toggle');
+const authDialog = document.querySelector('#authDialog');
+const adminNav = document.querySelector('#adminNav');
+
+function setMenuOpen(open) {
+    mainNav.classList.toggle('is-open', open);
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+}
+
+menuToggle.addEventListener('click', () => {
+    setMenuOpen(menuToggle.getAttribute('aria-expanded') === 'false');
+});
+mainNav.addEventListener('click', event => {
+    if (event.target.closest('a'))
+        setMenuOpen(false);
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        menuToggle.focus();
     }
-    catch { }
-    const admin = document.querySelector('#adminNav');
-    if (admin && user?.role === 'admin')
-        admin.classList.remove('hidden');
-    document.querySelectorAll('.main-nav a[href="/account.html"],.main-nav a[href="/booking.html"],.main-nav a[href="/tournaments.html"],.header-account-link').forEach(a => {
-        a.addEventListener('click', e => {
-            if (!user) {
-                e.preventDefault();
-                location.href = '/?auth=login&next=' + encodeURIComponent(a.getAttribute('href'));
-            }
-        });
+});
+window.matchMedia('(max-width: 850px)').addEventListener('change', () => setMenuOpen(false));
+
+Vibe.updateAdminNav = user => {
+    adminNav.hidden = user?.role !== 'admin';
+};
+
+Vibe.requestLogin = target => {
+    if (authDialog) {
+        sessionStorage.setItem('vibeclub_after_auth', target);
+        authDialog.querySelector('[data-auth-mode="login"]').click();
+        authDialog.showModal();
+        return;
+    }
+    const params = new URLSearchParams({ auth: 'login', next: target });
+    location.assign('/?' + params);
+};
+
+const header = document.querySelector('.site-header');
+header.querySelectorAll('a').forEach(link => {
+    if (!link.hash && link.pathname === location.pathname)
+        link.setAttribute('aria-current', 'page');
+});
+
+header.querySelectorAll('[data-requires-auth]').forEach(link => {
+    link.addEventListener('click', async event => {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+            return;
+        event.preventDefault();
+        setMenuOpen(false);
+        const user = await Vibe.me().catch(() => null);
+        const target = link.pathname;
+        if (user)
+            location.assign(target);
+        else
+            Vibe.requestLogin(target);
     });
-    const glow = document.querySelector('.cursor-glow');
-    if (glow && window.matchMedia('(pointer:fine)').matches) {
-        window.addEventListener('pointermove', e => {
-            glow.style.left = `${e.clientX}px`;
-            glow.style.top = `${e.clientY}px`;
-        }, { passive: true });
-    }
-    else if (glow) {
-        glow.remove();
-    }
-})();
+});
+
+if (!authDialog)
+    Vibe.me().then(Vibe.updateAdminNav).catch(() => {});
+
+const glow = document.querySelector('.cursor-glow');
+if (window.matchMedia('(pointer: fine)').matches) {
+    window.addEventListener('pointermove', event => {
+        glow.style.setProperty('--glow-x', `${event.clientX}px`);
+        glow.style.setProperty('--glow-y', `${event.clientY}px`);
+    }, { passive: true });
+}
+else {
+    glow.remove();
+}

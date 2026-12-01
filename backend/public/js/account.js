@@ -2,8 +2,6 @@
     const root = document.querySelector('#accountContent');
     try {
         const user = await Vibe.me();
-        if (user.role === 'admin')
-            document.querySelector('#adminNav').classList.remove('hidden');
         const [{ bookings }, { tournaments }] = await Promise.all([Vibe.api('/api/bookings/mine'), Vibe.api('/api/tournaments/')]);
         const myTournaments = tournaments.filter(t => t.joined);
         const active = bookings.filter(b => ['pending', 'confirmed'].includes(b.status));
@@ -106,6 +104,6 @@
     }
     catch (e) {
         root.innerHTML = `<div class="empty">${Vibe.escape(e.message)}<p>Чтобы открыть личный кабинет, сначала войди или зарегистрируйся.</p>
-<p><a class="lime-btn" href="/?auth=login">ВОЙТИ</a> <a class="lime-btn" href="/?auth=register">РЕГИСТРАЦИЯ</a></p></div>`;
+<p><a class="lime-btn" href="/?auth=login&amp;next=%2Faccount.html">ВОЙТИ</a> <a class="lime-btn" href="/?auth=register&amp;next=%2Faccount.html">РЕГИСТРАЦИЯ</a></p></div>`;
     }
 })();

@@ -10,23 +10,28 @@
     <div class="noise" aria-hidden="true"></div>
     <div class="cursor-glow" aria-hidden="true"></div>
     <header class="site-header">
-      <a class="brand" href="/"
-        ><span class="brand-mark">V<span>.</span></span
-        ><span class="brand-name"
-          >VIBE<span>CLUB</span><small>GAMING ARENA</small></span
-        ></a
-      >
-      <nav class="main-nav" aria-label="Основная навигация">
-        <a href="/booking.html">Бронь места</a
-        ><a href="/tournaments.html">Турниры</a
-        ><a href="/admin.html" id="adminNav" class="hidden">Админ-панель ↗</a>
+      <a class="brand" href="/" aria-label="VIBECLUB — главная">
+        <span class="brand-mark">V<span>.</span></span>
+        <span class="brand-name">VIBE<span>CLUB</span><small>GAMING ARENA</small></span>
+      </a>
+
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
+        <span></span><span></span>
+      </button>
+
+      <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+        <a href="/#zones">Зоны</a>
+        <a href="/#prices">Цены</a>
+        <a href="/#about">О клубе</a>
+        <a href="/booking.html" data-requires-auth>Бронь места</a>
+        <a href="/tournaments.html" data-requires-auth>Турниры</a>
+        <a href="/admin.html" id="adminNav" hidden>Админ-панель ↗</a>
       </nav>
+
       <div class="header-actions">
-        <a
-          class="button button-small button-lime header-account-link"
-          href="/account.html"
-          >ЛИЧНЫЙ КАБИНЕТ ↗</a
-        >
+        <a class="button button-small button-lime header-account-link" href="/account.html" data-requires-auth>
+          Личный кабинет <span aria-hidden="true">↗</span>
+        </a>
       </div>
     </header>
     <main class="portal-wrap">

@@ -7,9 +7,7 @@
     const phoneLabel = document.querySelector('#authPhoneLabel');
     const submit = document.querySelector('#authSubmit');
     const profile = document.querySelector('#authProfile');
-    const headerLogin = document.querySelector('.auth-open');
     let mode = 'login';
-    let currentUser = null;
     function setMessage(text = '', isError = false) {
         message.textContent = text;
         message.classList.toggle('is-error', isError);
@@ -29,7 +27,7 @@
         setMessage();
     }
     function renderUser(user) {
-        currentUser = user;
+        Vibe.updateAdminNav(user);
         if (user) {
             form.hidden = true;
             document.querySelector('.auth-tabs').hidden = true;
@@ -37,13 +35,11 @@
             document.querySelector('#profileName').textContent = user.name;
             document.querySelector('#profileEmail').textContent = user.email;
             document.querySelector('#profileRole').textContent = user.role;
-            headerLogin.innerHTML = 'Личный кабинет <span>↗</span>';
         }
         else {
             form.hidden = false;
             document.querySelector('.auth-tabs').hidden = false;
             profile.hidden = true;
-            headerLogin.innerHTML = 'Личный кабинет <span>↗</span>';
         }
     }
     async function api(path, options = {}) {
@@ -66,17 +62,6 @@
             renderUser(null);
         }
     }
-    headerLogin?.addEventListener('click', async () => {
-        await refreshSession();
-        if (currentUser) {
-            location.assign('/account.html');
-            return;
-        }
-        if (typeof dialog.showModal === 'function')
-            dialog.showModal();
-        setMode('login');
-        setMessage();
-    });
     document.querySelector('.auth-close')?.addEventListener('click', () => dialog.close());
     dialog?.addEventListener('click', event => {
         if (event.target === dialog)

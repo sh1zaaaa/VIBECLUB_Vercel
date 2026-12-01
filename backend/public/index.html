@@ -11,30 +11,33 @@
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body id="top">
   <div class="noise" aria-hidden="true"></div>
   <div class="cursor-glow" aria-hidden="true"></div>
 
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="VIBECLUB — главная">
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="VIBECLUB — главная">
       <span class="brand-mark">V<span>.</span></span>
       <span class="brand-name">VIBE<span>CLUB</span><small>GAMING ARENA</small></span>
     </a>
 
-    <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">
+    <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="main-nav">
       <span></span><span></span>
     </button>
 
-    <nav class="main-nav" aria-label="Основная навигация">
-      <a href="#zones">Зоны</a>
-      <a href="#prices">Цены</a>
-      <a href="#about">О клубе</a>
-      <a href="#events">Турниры</a>
+    <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+      <a href="/#zones">Зоны</a>
+      <a href="/#prices">Цены</a>
+      <a href="/#about">О клубе</a>
+      <a href="/booking.html" data-requires-auth>Бронь места</a>
+      <a href="/tournaments.html" data-requires-auth>Турниры</a>
+      <a href="/admin.html" id="adminNav" hidden>Админ-панель ↗</a>
     </nav>
 
     <div class="header-actions">
-      <button class="header-login auth-open" type="button">Личный кабинет <span>↗</span></button>
-      
+      <a class="button button-small button-lime header-account-link" href="/account.html" data-requires-auth>
+        Личный кабинет <span aria-hidden="true">↗</span>
+      </a>
     </div>
   </header>
 
@@ -60,10 +63,12 @@
       <div class="hero-side-note">NO LAG. NO LIMITS.</div>
     </section>
 
-    <div class="ticker" aria-label="VIBECLUB">
-      <div class="ticker-track">
-        <span>PLAY YOUR GAME</span><b>✳</b><span>FEEL THE VIBE</span><b>✳</b><span>OWN THE NIGHT</span><b>✳</b>
-        <span>PLAY YOUR GAME</span><b>✳</b><span>FEEL THE VIBE</span><b>✳</b><span>OWN THE NIGHT</span><b>✳</b>
+    <div class="ticker-wrap">
+      <div class="ticker" aria-label="VIBECLUB">
+        <div class="ticker-track">
+          <span>PLAY YOUR GAME</span><b>✳</b><span>FEEL THE VIBE</span><b>✳</b><span>OWN THE NIGHT</span><b>✳</b>
+          <span>PLAY YOUR GAME</span><b>✳</b><span>FEEL THE VIBE</span><b>✳</b><span>OWN THE NIGHT</span><b>✳</b>
+        </div>
       </div>
     </div>
 
@@ -228,6 +233,7 @@
 </section>
   </dialog>
 
+  <script src="js/portal-common.js"></script>
   <script src="js/main.js"></script>
   <script src="js/auth.js"></script>
   <script src="js/home-events.js"></script>

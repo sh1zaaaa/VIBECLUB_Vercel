@@ -1,16 +1,3 @@
-const menuToggle = document.querySelector('.menu-toggle');
-const mainNav = document.querySelector('.main-nav');
-menuToggle?.addEventListener('click', () => {
-    const isOpen = mainNav.classList.toggle('is-open');
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
-    menuToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
-});
-mainNav?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-        mainNav.classList.remove('is-open');
-        menuToggle?.setAttribute('aria-expanded', 'false');
-    });
-});
 const dialog = document.querySelector('#bookingDialog');
 document.querySelectorAll('.js-book').forEach(button => {
     button.addEventListener('click', () => {
@@ -18,7 +5,6 @@ document.querySelectorAll('.js-book').forEach(button => {
             dialog.showModal();
     });
 });
-document.querySelector('.auth-close')?.addEventListener('click', () => document.querySelector('#authDialog')?.close());
 dialog?.addEventListener('click', event => {
     if (event.target === dialog)
         dialog.close();
@@ -50,16 +36,6 @@ document.querySelector('#bookingForm')?.addEventListener('submit', event => {
 });
 document.querySelector('#year').textContent = new Date().getFullYear();
 
-const glow = document.querySelector('.cursor-glow');
-if (window.matchMedia('(pointer:fine)').matches) {
-    window.addEventListener('pointermove', event => {
-        glow.style.left = `${event.clientX}px`;
-        glow.style.top = `${event.clientY}px`;
-    }, { passive: true });
-}
-else {
-    glow.remove();
-}
 const revealTargets = document.querySelectorAll('.zone-card,.price-card,.event-row,.spec-item');
 if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
@@ -76,7 +52,6 @@ if ('IntersectionObserver' in window) {
     });
 }
 (async () => {
-    const authDialog = document.querySelector('#authDialog');
     const gates = [...document.querySelectorAll('.js-auth-gate')];
     if (!gates.length)
         return;
@@ -88,21 +63,12 @@ if ('IntersectionObserver' in window) {
             params.set('zone', button.dataset.zone);
         if (button.dataset.hours)
             params.set('hours', button.dataset.hours);
-        const target = next + (params.size ? `?${params.toString()}` : '');
-        let signedIn = false;
-        try {
-            signedIn = (await fetch('/api/auth/me', { credentials: 'same-origin' })).ok;
-        }
-        catch {
-            signedIn = false;
-        }
-        if (signedIn) {
+        const query = params.toString();
+        const target = query ? `${next}?${query}` : next;
+        const user = await Vibe.me().catch(() => null);
+        if (user)
             location.assign(target);
-            return;
-        }
-        sessionStorage.setItem('vibeclub_after_auth', target);
-        if (authDialog?.showModal)
-            authDialog.showModal();
-        document.querySelector('[data-auth-mode="login"]')?.click();
+        else
+            Vibe.requestLogin(target);
     }));
 })();
