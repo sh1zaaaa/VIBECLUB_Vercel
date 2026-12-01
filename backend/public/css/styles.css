@@ -1896,3 +1896,9 @@ body.portal-page .participant-row .danger-btn {
     justify-self: start;
   }
 }
+
+body.portal-page .site-header a.header-account-link,
+body.portal-page .site-header a.header-account-link:hover,
+body.portal-page .site-header a.header-account-link:focus-visible {
+  color: #10130d;
+}
