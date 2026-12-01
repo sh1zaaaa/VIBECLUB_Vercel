@@ -2,11 +2,20 @@
     const dialog = document.querySelector('#authDialog');
     const form = document.querySelector('#authForm');
     const message = document.querySelector('#authMessage');
+    const tabList = dialog?.querySelector('.auth-tabs');
     const tabs = [...document.querySelectorAll('.auth-tab')];
     const nameLabel = document.querySelector('#authNameLabel');
     const phoneLabel = document.querySelector('#authPhoneLabel');
     const submit = document.querySelector('#authSubmit');
     const profile = document.querySelector('#authProfile');
+    const profileName = profile?.querySelector('#profileName');
+    const profileEmail = profile?.querySelector('#profileEmail');
+    const profileRole = profile?.querySelector('#profileRole');
+    const nameInput = nameLabel?.querySelector('input');
+    const passwordInput = form?.querySelector('[name="password"]');
+    if (!dialog || !form || !message || !submit)
+        return;
+
     let mode = 'login';
     function setMessage(text = '', isError = false) {
         message.textContent = text;
@@ -19,27 +28,32 @@
             tab.classList.toggle('is-active', active);
             tab.setAttribute('aria-selected', String(active));
         });
-        nameLabel.hidden = mode !== 'register';
-        phoneLabel.hidden = mode !== 'register';
-        nameLabel.querySelector('input').required = mode === 'register';
+        if (nameLabel)
+            nameLabel.hidden = mode !== 'register';
+        if (phoneLabel)
+            phoneLabel.hidden = mode !== 'register';
+        if (nameInput)
+            nameInput.required = mode === 'register';
         submit.innerHTML = mode === 'login' ? 'ВОЙТИ В АККАУНТ <span>↗</span>' : 'СОЗДАТЬ АККАУНТ <span>↗</span>';
-        form.querySelector('[name="password"]').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+        if (passwordInput)
+            passwordInput.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
         setMessage();
     }
     function renderUser(user) {
-        Vibe.updateAdminNav(user);
-        if (user) {
-            form.hidden = true;
-            document.querySelector('.auth-tabs').hidden = true;
-            profile.hidden = false;
-            document.querySelector('#profileName').textContent = user.name;
-            document.querySelector('#profileEmail').textContent = user.email;
-            document.querySelector('#profileRole').textContent = user.role;
-        }
-        else {
-            form.hidden = false;
-            document.querySelector('.auth-tabs').hidden = false;
-            profile.hidden = true;
+        window.Vibe?.updateAdminNav?.(user);
+        const showProfile = Boolean(user && profile);
+        form.hidden = showProfile;
+        if (tabList)
+            tabList.hidden = showProfile;
+        if (profile)
+            profile.hidden = !showProfile;
+        if (showProfile) {
+            if (profileName)
+                profileName.textContent = user.name;
+            if (profileEmail)
+                profileEmail.textContent = user.email;
+            if (profileRole)
+                profileRole.textContent = user.role;
         }
     }
     async function api(path, options = {}) {

@@ -36,7 +36,8 @@ document.addEventListener('keydown', event => {
 window.matchMedia('(max-width: 850px)').addEventListener('change', () => setMenuOpen(false));
 
 Vibe.updateAdminNav = user => {
-    adminNav.hidden = user?.role !== 'admin';
+    if (adminNav)
+        adminNav.hidden = user?.role !== 'admin';
 };
 
 Vibe.requestLogin = target => {
