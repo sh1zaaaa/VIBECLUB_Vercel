@@ -1,0 +1,6 @@
+{
+  "framework": "express",
+  "rewrites": [
+    { "source": "/", "destination": "/index.html" }
+  ]
+}
